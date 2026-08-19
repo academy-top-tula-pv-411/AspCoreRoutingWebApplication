@@ -25,7 +25,8 @@ app.MapGet("/employee", ([AsParameters] Employee employee) => $"Name: {employee.
 app.MapGet("/", () =>
 {
     Console.WriteLine("Home endpoint");
-    return "Home Page";
+    Employee tom = new("Tommy", 32);
+    return tom; //"Home Page";
 });
 
 app.Use(async (context, next) =>
