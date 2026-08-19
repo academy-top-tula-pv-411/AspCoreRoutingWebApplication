@@ -1,36 +1,45 @@
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddTransient<ITimeService, LongTimeService>();
+//builder.Services.AddTransient<ITimeService, LongTimeService>();
 
 var app = builder.Build();
 
-List<string> names = new() { "Bobby", "Tommy", "Jimmy" };
+app.Use(async (context, next) =>
+{
+    Console.WriteLine("First middleware start");
 
-app.Map("/", () => "Home Page");
-app.Map("/about", AboutPage);
-app.Map("/contact", () => "Contact Page");
-app.Map("/product/{category}/{id?}", 
-    (string category, int? id) => $"Product category {category} id {id}");
+    await next.Invoke(context);
 
-app.Map("/user/{id:int:length(1, 3):range(0,555)=0}", (int id) => $"User {names[id]}");
+    Console.WriteLine("First middleware finish");
+});
 
-app.Map("/time", (ITimeService timeSedrvice) => $"Time: {timeSedrvice.GetTime()}");
+app.MapGet("/about", () =>
+{
+    Console.WriteLine("About endpoint");
+    return "About Page";
+});
+
+//app.MapGet("/employee", (string name, int age) => $"Name: {name}, Age: {age}");
+
+app.MapGet("/employee", ([AsParameters] Employee employee) => $"Name: {employee.Name}, Age: {employee.Age}");
+
+app.MapGet("/", () =>
+{
+    Console.WriteLine("Home endpoint");
+    return "Home Page";
+});
+
+app.Use(async (context, next) =>
+{
+    Console.WriteLine("Second middleware start");
+
+    await next.Invoke(context);
+
+    Console.WriteLine("Second middleware finish");
+});
+
+
 
 app.Run();
 
-string AboutPage()
-{
-    return "About Page";
-}
+record Employee(string Name, int Age);
 
-interface ITimeService
-{
-    string GetTime();
-}
-
-class LongTimeService : ITimeService
-{
-    public string GetTime()
-    {
-        return DateTime.Now.ToLongTimeString();
-    }
-}
